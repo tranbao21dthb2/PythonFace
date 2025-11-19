@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .preview-area {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .preview-box {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .preview-box h3 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .preview-box img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .result-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .result-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item strong {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .result-item .confidence {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #28a745;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .employee-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .employee-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin: 20px auto;
+        }
+
+        .camera-container > div {
+            position: relative;
+            width: 100%;
+            display: inline-block;
+        }
+
+        #videoElement {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: block;
+        }
+
+        #overlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 10px;
+        }
+
+        .camera-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #28a745;
+            box-shadow: 0 0 10px #28a745;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Face Recognition API Test</h1>
+            <p>Hệ thống điểm danh nhân viên</p>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Đang kiểm tra...</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Cấu hình API -->
+            <div class="section">
+                <h2>⚙️ Cấu hình API</h2>
+                <div class="input-group">
+                    <label>API Server URL:</label>
+                    <input type="text" id="apiUrl" value="http://localhost:5000" placeholder="http://localhost:5000 hoặc http://192.168.1.100:5000">
+                </div>
+                <button class="btn" onclick="checkStatus()">Kiểm tra kết nối</button>
+            </div>
+
+            <!-- Danh sách nhân viên -->
+            <div class="section">
+                <h2>👥 Danh sách nhân viên</h2>
+                <div id="employeeList">Đang tải...</div>
+                <button class="btn" onclick="loadEmployees()">Làm mới</button>
+            </div>
+
+            <!-- Chụp ảnh từ camera -->
+            <div class="section">
+                <h2>📷 Camera & Nhận diện Real-time</h2>
+                <div class="camera-container">
+                    <div style="position: relative; display: inline-block; width: 100%;">
+                        <video id="videoElement" autoplay style="display: none; width: 100%; border-radius: 10px;"></video>
+                        <canvas id="overlayCanvas"></canvas>
+                    </div>
+                    <canvas id="canvasElement" style="display: none;"></canvas>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn" onclick="startCamera()">Bật camera</button>
+                    <button class="btn btn-secondary" onclick="stopCamera()">Tắt camera</button>
+                    <button class="btn btn-success" onclick="capturePhoto()">Chụp ảnh</button>
+                    <button class="btn" id="realtimeBtn" onclick="toggleRealtimeRecognition()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">Bật nhận diện real-time</button>
+                </div>
+                <div id="realtimeStatus" style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 5px; display: none;">
+                    <strong>Trạng thái:</strong> <span id="realtimeStatusText">Đang tắt</span><br>
+                    <small style="color: #666;">FPS: <span id="fpsDisplay">~8</span> | Điều chỉnh ở dòng 700 (recognitionDelay)</small>
+                </div>
+            </div>
+
+            <!-- Upload ảnh -->
+            <div class="section">
+                <h2>📤 Upload ảnh</h2>
+                <div class="input-group">
+                    <label>Chọn ảnh:</label>
+                    <input type="file" id="imageInput" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+                <div class="preview-area">
+                    <div class="preview-box">
+                        <h3>Ảnh gốc</h3>
+                        <img id="originalImage" src="" alt="Ảnh gốc" style="display: none;">
+                    </div>
+                    <div class="preview-box">
+                        <h3>Kết quả nhận diện</h3>
+                        <img id="resultImage" src="" alt="Kết quả" style="display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nhận diện khuôn mặt -->
+            <div class="section">
+                <h2>🔍 Nhận diện khuôn mặt</h2>
+                <button class="btn" onclick="recognizeFace()">Nhận diện</button>
+                <div id="recognitionResult"></div>
+            </div>
+
+            <!-- Train nhân viên mới -->
+            <div class="section">
+                <h2>➕ Train nhân viên mới (1 ảnh)</h2>
+                <div class="input-group">
+                    <label>Tên nhân viên:</label>
+                    <input type="text" id="employeeName" placeholder="Nhập tên nhân viên">
+                </div>
+                <button class="btn btn-success" onclick="trainEmployee()">Train nhân viên</button>
+                <div id="trainResult"></div>
+            </div>
+
+            <!-- Đăng ký khuôn mặt với nhiều ảnh -->
+            <div class="section">
+                <h2>📸 Đăng ký khuôn mặt (Nhiều góc - Khuyến nghị)</h2>
+                <div class="input-group">
+                    <label>Tên nhân viên:</label>
+                    <input type="text" id="registerName" placeholder="Nhập tên nhân viên">
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <button class="btn btn-success" id="startCaptureBtn" onclick="startAutoCapture()">Bắt đầu quay video & tự động chụp</button>
+                    <button class="btn btn-secondary" id="stopCaptureBtn" onclick="stopAutoCapture()" style="display: none;">Dừng quay</button>
+                    <button class="btn" onclick="clearCapturedImages()">Xóa tất cả ảnh</button>
+                </div>
+                
+                <div id="captureStatus" style="margin: 15px 0; padding: 15px; background: #f0f0f0; border-radius: 8px; display: none;">
+                    <div><strong>Trạng thái:</strong> <span id="captureStatusText">Đang chờ...</span></div>
+                    <div style="margin-top: 10px;"><strong>Đã chụp:</strong> <span id="capturedCount">0</span> ảnh</div>
+                    <div style="margin-top: 5px; color: #666; font-size: 0.9em;">
+                        💡 <strong>Hướng dẫn:</strong> Xoay đầu để lấy nhiều góc khác nhau (trái, phải, trên, dưới)
+                    </div>
+                </div>
+                
+                <div id="capturedImagesPreview" style="margin-top: 20px; display: none;">
+                    <h3 style="margin-bottom: 10px; color: #667eea;">Ảnh đã chụp (<span id="previewCount">0</span>):</h3>
+                    <div id="imagesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 10px;"></div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success" id="registerBtn" onclick="registerFace()" disabled>Đăng ký khuôn mặt</button>
+                    <small style="display: block; margin-top: 5px; color: #666;">
+                        Khuyến nghị: Chụp ít nhất 10-20 ảnh với nhiều góc khác nhau để đạt độ chính xác cao
+                    </small>
+                </div>
+                
+                <div id="registerResult" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentImageBase64 = null;
+        let videoStream = null;
+        let realtimeRecognitionActive = false;
+        let realtimeInterval = null;
+        let recognitionFrameCount = 0;
+        let isRecognizing = false; // Tránh gửi request chồng chéo
+        
+        // Biến cho đăng ký khuôn mặt
+        let capturedImages = []; // Mảng chứa các ảnh đã chụp (base64)
+        let autoCaptureActive = false;
+        let autoCaptureInterval = null;
+        let captureStartTime = null;
+        const AUTO_CAPTURE_DURATION = 8000; // 8 giây
+        const CAPTURE_INTERVAL = 300; // 0.3 giây (chụp mỗi 300ms)
+
+        // Lấy API URL
+        function getApiUrl() {
+            return document.getElementById('apiUrl').value.trim() || 'http://localhost:5000';
+        }
+
+        // Kiểm tra trạng thái API
+        async function checkStatus() {
+            const apiUrl = getApiUrl();
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+
+            try {
+                statusText.textContent = 'Đang kiểm tra...';
+                
+                // Thử endpoint test đơn giản trước
+                try {
+                    const testResponse = await fetch(`${apiUrl}/api/test`, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                        }
+                    });
+                    
+                    if (!testResponse.ok) {
+                        throw new Error(`HTTP ${testResponse.status}: ${testResponse.statusText}`);
+                    }
+                    
+                    const testData = await testResponse.json();
+                    console.log('Test response:', testData);
+                } catch (testError) {
+                    console.warn('Test endpoint failed, trying status endpoint:', testError);
+                }
+                
+                // Sau đó thử endpoint status
+                const response = await fetch(`${apiUrl}/api/status`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+
+                if (data.status === 'ok' || data.success) {
+                    statusIndicator.className = 'status-indicator status-online';
+                    const empCount = data.employees_count || (data.employees ? data.employees.length : 0);
+                    statusText.textContent = `✓ Đã kết nối - ${empCount} nhân viên`;
+                } else {
+                    throw new Error('API không hoạt động đúng');
+                }
+            } catch (error) {
+                statusIndicator.className = 'status-indicator status-offline';
+                let errorMsg = 'Không thể kết nối đến API';
+                
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMsg = 'Lỗi mạng - Kiểm tra URL và đảm bảo API đang chạy';
+                } else if (error.message.includes('HTTP')) {
+                    errorMsg = `Lỗi HTTP: ${error.message}`;
+                } else {
+                    errorMsg = `Lỗi: ${error.message}`;
+                }
+                
+                statusText.textContent = errorMsg;
+                console.error('Chi tiết lỗi:', error);
+                
+                // Hiển thị gợi ý
+                alert(`Không thể kết nối!\n\n${errorMsg}\n\nKiểm tra:\n1. API server đang chạy?\n2. URL đúng chưa?\n3. Cùng mạng WiFi?\n4. Firewall có chặn không?`);
+            }
+        }
+
+        // Tải danh sách nhân viên
+        async function loadEmployees() {
+            const apiUrl = getApiUrl();
+            const employeeList = document.getElementById('employeeList');
+
+            try {
+                const response = await fetch(`${apiUrl}/api/employees`);
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.count === 0) {
+                        employeeList.innerHTML = '<p>Chưa có nhân viên nào được train</p>';
+                    } else {
+                        let html = `<p><strong>${data.count} nhân viên:</strong></p><div class="employee-list">`;
+                        data.employees.forEach(name => {
+                            html += `<span class="employee-badge">${name}</span>`;
+                        });
+                        html += '</div>';
+                        employeeList.innerHTML = html;
+                    }
+                }
+            } catch (error) {
+                employeeList.innerHTML = '<p class="error">Lỗi tải danh sách: ' + error.message + '</p>';
+            }
+        }
+
+        // Bật camera
+        async function startCamera() {
+            const video = document.getElementById('videoElement');
+            const overlayCanvas = document.getElementById('overlayCanvas');
+            
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' } 
+                });
+                video.srcObject = videoStream;
+                video.style.display = 'block';
+                
+                // Đợi video load để lấy kích thước
+                video.addEventListener('loadedmetadata', () => {
+                    overlayCanvas.width = video.videoWidth;
+                    overlayCanvas.height = video.videoHeight;
+                    overlayCanvas.style.width = '100%';
+                    overlayCanvas.style.height = 'auto';
+                });
+            } catch (error) {
+                alert('Không thể truy cập camera: ' + error.message);
+            }
+        }
+
+        // Tắt camera
+        function stopCamera() {
+            const video = document.getElementById('videoElement');
+            const overlayCanvas = document.getElementById('overlayCanvas');
+            
+            // Tắt nhận diện real-time nếu đang bật
+            if (realtimeRecognitionActive) {
+                toggleRealtimeRecognition();
+            }
+            
+            // Tắt auto capture nếu đang chạy
+            if (autoCaptureActive) {
+                stopAutoCapture();
+            }
+            
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            video.style.display = 'none';
+            
+            // Xóa overlay
+            const ctx = overlayCanvas.getContext('2d');
+            ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        }
+
+        // Chụp ảnh từ camera
+        function capturePhoto() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvasElement');
+            const originalImage = document.getElementById('originalImage');
+
+            if (!videoStream) {
+                alert('Vui lòng bật camera trước!');
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            // Chuyển sang base64
+            currentImageBase64 = canvas.toDataURL('image/jpeg');
+            originalImage.src = currentImageBase64;
+            originalImage.style.display = 'block';
+
+            alert('Đã chụp ảnh! Bạn có thể nhận diện hoặc train ngay.');
+        }
+
+        // Xử lý chọn file
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImageBase64 = e.target.result;
+                document.getElementById('originalImage').src = currentImageBase64;
+                document.getElementById('originalImage').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Nhận diện khuôn mặt
+        async function recognizeFace() {
+            if (!currentImageBase64) {
+                alert('Vui lòng chọn ảnh hoặc chụp ảnh trước!');
+                return;
+            }
+
+            const apiUrl = getApiUrl();
+            const resultDiv = document.getElementById('recognitionResult');
+            resultDiv.innerHTML = '<div class="loading"></div> Đang xử lý...';
+
+            try {
+                // Loại bỏ phần header nếu có
+                let imageBase64 = currentImageBase64;
+                if (imageBase64.includes(',')) {
+                    imageBase64 = imageBase64.split(',')[1];
+                }
+
+                const response = await fetch(`${apiUrl}/api/recognize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageBase64
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = `<div class="success">Tìm thấy ${data.faces_found} khuôn mặt</div>`;
+                    
+                    if (data.results && data.results.length > 0) {
+                        data.results.forEach((result, index) => {
+                            html += `
+                                <div class="result-item">
+                                    <strong>Khuôn mặt ${index + 1}:</strong><br>
+                                    Tên: <strong>${result.name}</strong><br>
+                                    Độ chính xác: <span class="confidence">${result.confidence}%</span><br>
+                                    Vị trí: (${result.location.x}, ${result.location.y}) 
+                                    Kích thước: ${result.location.width}x${result.location.height}
+                                </div>
+                            `;
+                        });
+                    } else {
+                        html += '<div class="result-item">Không nhận diện được ai</div>';
+                    }
+
+                    // Hiển thị ảnh kết quả nếu có
+                    if (data.result_image) {
+                        const resultImage = document.getElementById('resultImage');
+                        resultImage.src = 'data:image/jpeg;base64,' + data.result_image;
+                        resultImage.style.display = 'block';
+                    }
+
+                    resultDiv.innerHTML = html;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">Lỗi: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Lỗi kết nối: ${error.message}</div>`;
+            }
+        }
+
+        // Train nhân viên
+        async function trainEmployee() {
+            if (!currentImageBase64) {
+                alert('Vui lòng chọn ảnh hoặc chụp ảnh trước!');
+                return;
+            }
+
+            const name = document.getElementById('employeeName').value.trim();
+            if (!name) {
+                alert('Vui lòng nhập tên nhân viên!');
+                return;
+            }
+
+            const apiUrl = getApiUrl();
+            const resultDiv = document.getElementById('trainResult');
+            resultDiv.innerHTML = '<div class="loading"></div> Đang train...';
+
+            try {
+                let imageBase64 = currentImageBase64;
+                if (imageBase64.includes(',')) {
+                    imageBase64 = imageBase64.split(',')[1];
+                }
+
+                const response = await fetch(`${apiUrl}/api/train`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageBase64,
+                        name: name
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ${data.message}<br>
+                            Ảnh đã lưu: ${data.image_saved}<br>
+                            Tổng số nhân viên: ${data.total_employees}
+                        </div>
+                    `;
+                    // Làm mới danh sách nhân viên
+                    loadEmployees();
+                    // Xóa tên
+                    document.getElementById('employeeName').value = '';
+                } else {
+                    resultDiv.innerHTML = `<div class="error">Lỗi: ${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Lỗi kết nối: ${error.message}</div>`;
+            }
+        }
+
+        // Bật/tắt nhận diện real-time
+        function toggleRealtimeRecognition() {
+            const video = document.getElementById('videoElement');
+            const btn = document.getElementById('realtimeBtn');
+            const statusDiv = document.getElementById('realtimeStatus');
+            const statusText = document.getElementById('realtimeStatusText');
+            
+            if (!videoStream) {
+                alert('Vui lòng bật camera trước!');
+                return;
+            }
+            
+            realtimeRecognitionActive = !realtimeRecognitionActive;
+            
+            if (realtimeRecognitionActive) {
+                btn.textContent = 'Tắt nhận diện real-time';
+                btn.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+                statusDiv.style.display = 'block';
+                statusText.textContent = 'Đang nhận diện...';
+                
+                // Bắt đầu nhận diện định kỳ
+                // FPS = 1000 / delay (ms)
+                // Ví dụ: 120ms = ~8.3 FPS, 100ms = 10 FPS, 80ms = 12.5 FPS, 60ms = ~16.7 FPS
+                const recognitionDelay = 5; // ⚙️ ĐIỀU CHỈNH SỐ NÀY ĐỂ THAY ĐỔI FPS
+                const calculatedFPS = Math.round(1000 / recognitionDelay);
+                
+                // Hiển thị FPS
+                const fpsDisplay = document.getElementById('fpsDisplay');
+                if (fpsDisplay) {
+                    fpsDisplay.textContent = `~${calculatedFPS}`;
+                }
+                
+                realtimeInterval = setInterval(() => {
+                    if (!isRecognizing) {
+                        recognizeRealtime();
+                    }
+                }, recognitionDelay);
+            } else {
+                btn.textContent = 'Bật nhận diện real-time';
+                btn.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+                statusDiv.style.display = 'none';
+                
+                if (realtimeInterval) {
+                    clearInterval(realtimeInterval);
+                    realtimeInterval = null;
+                }
+                
+                // Xóa overlay
+                const overlayCanvas = document.getElementById('overlayCanvas');
+                const ctx = overlayCanvas.getContext('2d');
+                ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            }
+        }
+        
+        // Nhận diện real-time từ video
+        async function recognizeRealtime() {
+            const video = document.getElementById('videoElement');
+            const overlayCanvas = document.getElementById('overlayCanvas');
+            const statusText = document.getElementById('realtimeStatusText');
+            
+            if (!videoStream || video.readyState !== video.HAVE_ENOUGH_DATA || isRecognizing) {
+                return;
+            }
+            
+            isRecognizing = true;
+            
+            try {
+                // Capture frame từ video
+                const canvas = document.getElementById('canvasElement');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0);
+                
+                // Chuyển sang base64 với chất lượng thấp hơn để tăng tốc độ (0.7 thay vì 0.8)
+                const imageBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                let imageBase64Clean = imageBase64;
+                if (imageBase64.includes(',')) {
+                    imageBase64Clean = imageBase64.split(',')[1];
+                }
+                
+                // Gửi lên API
+                const apiUrl = getApiUrl();
+                const response = await fetch(`${apiUrl}/api/recognize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: imageBase64Clean
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Vẽ kết quả lên overlay
+                const overlayCtx = overlayCanvas.getContext('2d');
+                overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+                
+                if (data.success && data.results && data.results.length > 0) {
+                    recognitionFrameCount++;
+                    let foundNames = [];
+                    
+                    data.results.forEach(result => {
+                        const loc = result.location;
+                        const x = loc.x;
+                        const y = loc.y;
+                        const w = loc.width;
+                        const h = loc.height;
+                        
+                        // Vẽ khung
+                        overlayCtx.strokeStyle = result.name !== 'Unknown' ? '#00ff00' : '#ff0000';
+                        overlayCtx.lineWidth = 3;
+                        overlayCtx.strokeRect(x, y, w, h);
+                        
+                        // Vẽ background cho text
+                        overlayCtx.fillStyle = result.name !== 'Unknown' ? 'rgba(0, 255, 0, 0.8)' : 'rgba(255, 0, 0, 0.8)';
+                        overlayCtx.fillRect(x, y - 35, w, 35);
+                        
+                        // Vẽ text
+                        overlayCtx.fillStyle = '#ffffff';
+                        overlayCtx.font = 'bold 20px Arial';
+                        const text = `${result.name} (${result.confidence.toFixed(1)}%)`;
+                        overlayCtx.fillText(text, x + 6, y - 8);
+                        
+                        if (result.name !== 'Unknown') {
+                            foundNames.push(result.name);
+                        }
+                    });
+                    
+                    // Cập nhật status
+                    if (foundNames.length > 0) {
+                        statusText.textContent = `Đã nhận diện: ${foundNames.join(', ')} (${recognitionFrameCount} frames)`;
+                        statusText.style.color = '#28a745';
+                    } else {
+                        statusText.textContent = 'Không nhận diện được ai';
+                        statusText.style.color = '#dc3545';
+                    }
+                } else {
+                    statusText.textContent = 'Không tìm thấy khuôn mặt';
+                    statusText.style.color = '#ffc107';
+                }
+            } catch (error) {
+                console.error('Lỗi nhận diện real-time:', error);
+                statusText.textContent = 'Lỗi: ' + error.message;
+                statusText.style.color = '#dc3545';
+            } finally {
+                isRecognizing = false;
+            }
+        }
+
+        // Bắt đầu tự động chụp ảnh
+        function startAutoCapture() {
+            const video = document.getElementById('videoElement');
+            const name = document.getElementById('registerName').value.trim();
+            
+            if (!videoStream) {
+                alert('Vui lòng bật camera trước!');
+                return;
+            }
+            
+            if (!name) {
+                alert('Vui lòng nhập tên nhân viên trước!');
+                document.getElementById('registerName').focus();
+                return;
+            }
+            
+            // Tắt nhận diện real-time nếu đang bật
+            if (realtimeRecognitionActive) {
+                toggleRealtimeRecognition();
+            }
+            
+            autoCaptureActive = true;
+            captureStartTime = Date.now();
+            
+            // Cập nhật UI
+            document.getElementById('startCaptureBtn').style.display = 'none';
+            document.getElementById('stopCaptureBtn').style.display = 'inline-block';
+            document.getElementById('captureStatus').style.display = 'block';
+            document.getElementById('captureStatusText').textContent = 'Đang quay video...';
+            document.getElementById('captureStatusText').style.color = '#28a745';
+            
+            // Bắt đầu chụp định kỳ
+            autoCaptureInterval = setInterval(() => {
+                if (!autoCaptureActive) {
+                    clearInterval(autoCaptureInterval);
+                    return;
+                }
+                
+                const elapsed = Date.now() - captureStartTime;
+                const remaining = Math.max(0, AUTO_CAPTURE_DURATION - elapsed);
+                
+                if (remaining <= 0) {
+                    stopAutoCapture();
+                    return;
+                }
+                
+                // Chụp ảnh
+                captureImageForRegister();
+                
+                // Cập nhật UI
+                document.getElementById('captureStatusText').textContent = `Đang quay video... ${(remaining / 1000).toFixed(1)}s còn lại`;
+                document.getElementById('capturedCount').textContent = capturedImages.length;
+            }, CAPTURE_INTERVAL);
+        }
+        
+        // Dừng tự động chụp
+        function stopAutoCapture() {
+            autoCaptureActive = false;
+            
+            if (autoCaptureInterval) {
+                clearInterval(autoCaptureInterval);
+                autoCaptureInterval = null;
+            }
+            
+            // Cập nhật UI
+            document.getElementById('startCaptureBtn').style.display = 'inline-block';
+            document.getElementById('stopCaptureBtn').style.display = 'none';
+            document.getElementById('captureStatusText').textContent = 'Đã dừng';
+            document.getElementById('captureStatusText').style.color = '#666';
+            
+            // Kích hoạt nút đăng ký nếu có ít nhất 3 ảnh
+            if (capturedImages.length >= 3) {
+                document.getElementById('registerBtn').disabled = false;
+            }
+        }
+        
+        // Chụp ảnh để đăng ký
+        function captureImageForRegister() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvasElement');
+            
+            if (!videoStream || video.readyState !== video.HAVE_ENOUGH_DATA) {
+                return;
+            }
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            // Chuyển sang base64
+            const imageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+            
+            // Kiểm tra xem ảnh này có trùng lặp không (so sánh đơn giản)
+            // Trong thực tế, API sẽ loại bỏ ảnh trùng lặp
+            capturedImages.push(imageBase64);
+            
+            // Cập nhật preview
+            updateImagesPreview();
+            
+            // Flash hiệu ứng
+            const overlayCanvas = document.getElementById('overlayCanvas');
+            const overlayCtx = overlayCanvas.getContext('2d');
+            overlayCtx.fillStyle = 'rgba(255, 255, 0, 0.5)';
+            overlayCtx.fillRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            setTimeout(() => {
+                overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            }, 100);
+        }
+        
+        // Cập nhật preview ảnh đã chụp
+        function updateImagesPreview() {
+            const grid = document.getElementById('imagesGrid');
+            const previewDiv = document.getElementById('capturedImagesPreview');
+            const previewCount = document.getElementById('previewCount');
+            
+            if (capturedImages.length === 0) {
+                previewDiv.style.display = 'none';
+                return;
+            }
+            
+            previewDiv.style.display = 'block';
+            previewCount.textContent = capturedImages.length;
+            
+            // Chỉ hiển thị 20 ảnh gần nhất để không lag
+            const displayImages = capturedImages.slice(-20);
+            grid.innerHTML = '';
+            
+            displayImages.forEach((imgBase64, index) => {
+                const imgDiv = document.createElement('div');
+                imgDiv.style.position = 'relative';
+                imgDiv.style.borderRadius = '8px';
+                imgDiv.style.overflow = 'hidden';
+                imgDiv.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+                
+                const img = document.createElement('img');
+                img.src = imgBase64;
+                img.style.width = '100%';
+                img.style.height = 'auto';
+                img.style.display = 'block';
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '×';
+                deleteBtn.style.position = 'absolute';
+                deleteBtn.style.top = '5px';
+                deleteBtn.style.right = '5px';
+                deleteBtn.style.background = 'rgba(255,0,0,0.8)';
+                deleteBtn.style.color = 'white';
+                deleteBtn.style.border = 'none';
+                deleteBtn.style.borderRadius = '50%';
+                deleteBtn.style.width = '25px';
+                deleteBtn.style.height = '25px';
+                deleteBtn.style.cursor = 'pointer';
+                deleteBtn.style.fontSize = '18px';
+                deleteBtn.style.lineHeight = '1';
+                deleteBtn.onclick = () => {
+                    const actualIndex = capturedImages.length - displayImages.length + index;
+                    capturedImages.splice(actualIndex, 1);
+                    updateImagesPreview();
+                    document.getElementById('capturedCount').textContent = capturedImages.length;
+                    if (capturedImages.length < 3) {
+                        document.getElementById('registerBtn').disabled = true;
+                    }
+                };
+                
+                imgDiv.appendChild(img);
+                imgDiv.appendChild(deleteBtn);
+                grid.appendChild(imgDiv);
+            });
+        }
+        
+        // Xóa tất cả ảnh đã chụp
+        function clearCapturedImages() {
+            if (capturedImages.length > 0 && !confirm(`Bạn có chắc muốn xóa tất cả ${capturedImages.length} ảnh đã chụp?`)) {
+                return;
+            }
+            
+            capturedImages = [];
+            updateImagesPreview();
+            document.getElementById('capturedCount').textContent = '0';
+            document.getElementById('registerBtn').disabled = true;
+            
+            if (autoCaptureActive) {
+                stopAutoCapture();
+            }
+        }
+        
+        // Đăng ký khuôn mặt
+        async function registerFace() {
+            const name = document.getElementById('registerName').value.trim();
+            const resultDiv = document.getElementById('registerResult');
+            
+            if (!name) {
+                alert('Vui lòng nhập tên nhân viên!');
+                return;
+            }
+            
+            if (capturedImages.length < 3) {
+                alert('Cần ít nhất 3 ảnh để đăng ký! Vui lòng chụp thêm ảnh.');
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading"></div> Đang đăng ký khuôn mặt...';
+            document.getElementById('registerBtn').disabled = true;
+            
+            try {
+                const apiUrl = getApiUrl();
+                
+                // Chuyển đổi tất cả ảnh sang base64 (loại bỏ header)
+                const imagesBase64 = capturedImages.map(img => {
+                    if (img.includes(',')) {
+                        return img.split(',')[1];
+                    }
+                    return img;
+                });
+                
+                const response = await fetch(`${apiUrl}/api/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        images: imagesBase64
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `
+                        <div class="success">
+                            <strong>✓ ${data.message}</strong><br><br>
+                            <strong>Thống kê:</strong><br>
+                            - Tổng số ảnh đã xử lý: ${data.processed}<br>
+                            - Số ảnh unique (không trùng): ${data.unique_faces}<br>
+                            - Số ảnh đã lưu: ${data.saved_images}<br>
+                            - Số ảnh bị bỏ qua (trùng lặp): ${data.skipped_duplicates || 0}<br>
+                            - Số ảnh không có khuôn mặt: ${data.no_face_count || 0}<br>
+                            - Tổng số nhân viên: ${data.total_employees}
+                        </div>
+                    `;
+                    
+                    if (data.errors && data.errors.length > 0) {
+                        html += `<div class="error" style="margin-top: 10px;"><strong>Lỗi:</strong><br>${data.errors.join('<br>')}</div>`;
+                    }
+                    
+                    resultDiv.innerHTML = html;
+                    
+                    // Xóa dữ liệu
+                    capturedImages = [];
+                    updateImagesPreview();
+                    document.getElementById('capturedCount').textContent = '0';
+                    document.getElementById('registerName').value = '';
+                    
+                    // Làm mới danh sách nhân viên
+                    loadEmployees();
+                } else {
+                    resultDiv.innerHTML = `<div class="error"><strong>Lỗi:</strong> ${data.error}<br><br>
+                        <strong>Thống kê:</strong><br>
+                        - Đã xử lý: ${data.processed || 0} ảnh<br>
+                        - Số ảnh unique: ${data.unique_faces || 0}<br>
+                        - Không có khuôn mặt: ${data.no_face_count || 0}<br>
+                        - Bỏ qua (trùng lặp): ${data.skipped_duplicates || 0}
+                    </div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Lỗi kết nối: ${error.message}</div>`;
+            } finally {
+                document.getElementById('registerBtn').disabled = capturedImages.length < 3;
+            }
+        }
+        
+        // Khởi tạo
+        window.onload = function() {
+            checkStatus();
+            loadEmployees();
+        };
+    </script>
+</body>
+</html>
+
